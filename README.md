@@ -4,7 +4,7 @@ A modern, full-stack task management application designed to help users organise
 
 TaskFlow combines a React frontend, Node.js backend, and PostgreSQL database to provide a persistent and secure task management experience.
 
-## ✨ Features
+##  Features
 
 - **User Authentication** – User registration, login, and session-based authentication.
 - **Dashboard** – View and manage tasks from a central dashboard.
@@ -16,7 +16,7 @@ TaskFlow combines a React frontend, Node.js backend, and PostgreSQL database to 
 - **Responsive Interface** – Clean, modern application interface.
 - **Session Persistence** – Maintain authenticated sessions across page refreshes.
 
-## 🛠️ Technology Stack
+##  Technology Stack
 
 | Layer | Technologies |
 |---|---|
@@ -35,7 +35,7 @@ TaskFlow combines a React frontend, Node.js backend, and PostgreSQL database to 
 | Domain | DuckDNS |
 | HTTPS | Let's Encrypt / Certbot |
 
-## 🏗️ Project Architecture
+##  Project Architecture
 
 ```text
 TaskFlow/
@@ -73,7 +73,7 @@ TaskFlow/
 └── README.md
 ```
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Prerequisites
 
@@ -129,7 +129,7 @@ npm run dev
 
 Vite will display the local development URL in your terminal.
 
-## 🔌 API Overview
+##  API Overview
 
 The backend exposes REST API endpoints under `/api`.
 
@@ -147,7 +147,7 @@ The backend exposes REST API endpoints under `/api`.
 
 Authenticated task operations are associated with the logged-in user.
 
-## 🗄️ Database
+##  Database
 
 TaskFlow uses PostgreSQL for persistent data storage.
 
@@ -159,7 +159,7 @@ The application maintains data for:
 
 Docker Compose manages the database service and its persistent storage.
 
-## ☁️ Deployment
+##  Deployment
 
 TaskFlow is deployed on an AWS EC2 Ubuntu server.
 
@@ -177,7 +177,7 @@ Production frontend assets are served through Nginx, while API requests are forw
 
 https://ajntaskflow.duckdns.org
 
-## 🔐 Security Considerations
+##  Security Considerations
 
 - Passwords are hashed using bcrypt.
 - Authentication uses server-side sessions.
@@ -187,7 +187,7 @@ https://ajntaskflow.duckdns.org
 - Database credentials and session secrets are stored outside the source code.
 - Database and backend ports should not be exposed publicly.
 
-## 🔄 Development Workflow
+##  Development Workflow
 
 To contribute or update the project:
 
@@ -203,7 +203,7 @@ git commit -m "Describe your changes"
 git push origin main
 ```
 
-## 👨‍💻 Author
+##  Author
 
 **ILLANGASINGHE-AMB**
 
