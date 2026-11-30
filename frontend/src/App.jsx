@@ -33,6 +33,9 @@ function formatTask(task) {
     ...task,
     date: task.due_date
       ? String(task.due_date).slice(0, 10)
+      : '',
+    time: task.due_time
+      ? String(task.due_time).slice(0, 5)
       : ''
   }
 }
@@ -94,7 +97,8 @@ function Dashboard({ user, onLogout }) {
     title: '',
     description: '',
     priority: 'Medium',
-    date: ''
+    date: '',
+    time: ''
   })
 
   // Load tasks from PostgreSQL
@@ -171,7 +175,8 @@ function Dashboard({ user, onLogout }) {
         description: newTask.description.trim() || null,
         priority: newTask.priority,
         status: 'Pending',
-        due_date: newTask.date || null
+        due_date: newTask.date || null,
+        due_time: newTask.time || null
       })
 
       setTasks(prev => [
@@ -183,7 +188,8 @@ function Dashboard({ user, onLogout }) {
         title: '',
         description: '',
         priority: 'Medium',
-        date: ''
+        date: '',
+        time: ''
       })
 
       setShowModal(false)
@@ -629,8 +635,26 @@ function Dashboard({ user, onLogout }) {
                     </div>
 
                     <div className="date-cell">
-                      <CalendarDays size={15} />
-                      {task.date || 'No date'}
+                      {task.date ? (
+                        <>
+                          <CalendarDays size={15} />
+                          {task.date}
+                        </>
+                      ) : null}
+
+                      {task.time ? (
+                        <>
+                          <Clock3 size={15} />
+                          {task.time}
+                        </>
+                      ) : null}
+
+                      {!task.date && !task.time && (
+                        <>
+                          <CalendarDays size={15} />
+                          No date
+                        </>
+                      )}
                     </div>
 
                     <div className="task-actions">
@@ -775,6 +799,19 @@ function Dashboard({ user, onLogout }) {
                   onChange={e => setNewTask({
                     ...newTask,
                     date: e.target.value
+                  })}
+                />
+              </label>
+
+              <label>
+                Due time
+
+                <input
+                  type="time"
+                  value={newTask.time}
+                  onChange={e => setNewTask({
+                    ...newTask,
+                    time: e.target.value
                   })}
                 />
               </label>

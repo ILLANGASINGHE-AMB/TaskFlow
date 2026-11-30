@@ -1,12 +1,18 @@
+
 const { z } = require("zod");
 const pool = require("../config/database");
 
+// TASK VALIDATION
 const taskSchema = z.object({
   title: z.string().trim().min(1).max(200),
   description: z.string().max(5000).nullable().optional(),
   priority: z.enum(["Low", "Medium", "High"]).default("Medium"),
   status: z.enum(["Pending", "In Progress", "Completed"]).default("Pending"),
-  due_date: z.iso.date().nullable().optional()
+  due_date: z.iso.date().nullable().optional(),
+  due_time: z.string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .nullable()
+    .optional()
 });
 
 const statusSchema = z.object({
@@ -81,14 +87,15 @@ async function createTask(req, res) {
     description,
     priority,
     status,
-    due_date
+    due_date,
+    due_time
   } = validation.data;
 
   try {
     const result = await pool.query(
       `INSERT INTO tasks
-       (user_id, title, description, priority, status, due_date)
-       VALUES ($1, $2, $3, $4, $5, $6)
+       (user_id, title, description, priority, status, due_date, due_time)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
       [
         req.session.userId,
@@ -96,7 +103,8 @@ async function createTask(req, res) {
         description ?? null,
         priority,
         status,
-        due_date ?? null
+        due_date ?? null,
+        due_time ?? null
       ]
     );
 
@@ -130,7 +138,8 @@ async function updateTask(req, res) {
     description,
     priority,
     status,
-    due_date
+    due_date,
+    due_time
   } = validation.data;
 
   try {
@@ -140,8 +149,9 @@ async function updateTask(req, res) {
            description = $2,
            priority = $3,
            status = $4,
-           due_date = $5
-       WHERE id = $6 AND user_id = $7
+           due_date = $5,
+           due_time = $6
+       WHERE id = $7 AND user_id = $8
        RETURNING *`,
       [
         title,
@@ -149,6 +159,7 @@ async function updateTask(req, res) {
         priority,
         status,
         due_date ?? null,
+        due_time ?? null,
         req.params.id,
         req.session.userId
       ]
