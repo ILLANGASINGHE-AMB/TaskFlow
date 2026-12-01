@@ -1,13 +1,37 @@
+
 const API = '/api'
 
 async function request(endpoint, options = {}) {
+  const method = (options.method || 'GET').toUpperCase()
+
+  const headers = {
+    'Content-Type': 'application/json',
+    ...options.headers
+  }
+
+  // Fetch a fresh CSRF token for every state-changing request
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    const csrfResponse = await fetch(`${API}/auth/csrf`, {
+      method: 'GET',
+      credentials: 'include'
+    })
+
+    const csrfData = await csrfResponse.json()
+
+    if (!csrfResponse.ok || !csrfData.csrfToken) {
+      throw new Error(
+        csrfData.message || 'Unable to obtain security token.'
+      )
+    }
+
+    headers['X-CSRF-Token'] = csrfData.csrfToken
+  }
+
   const response = await fetch(`${API}${endpoint}`, {
+    ...options,
+    method,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers
-    },
-    ...options
+    headers
   })
 
   const data = await response.json()

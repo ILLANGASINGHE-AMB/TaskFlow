@@ -1,6 +1,9 @@
+
 const bcrypt = require("bcryptjs");
 const { z } = require("zod");
 const pool = require("../config/database");
+
+// VALIDATION SCHEMAS
 
 const registerSchema = z.object({
   full_name: z.string().trim().min(2).max(120),
@@ -13,7 +16,30 @@ const loginSchema = z.object({
   password: z.string().min(1).max(72)
 });
 
+// CREATE A FRESH AUTHENTICATED SESSION
+
+function regenerateUserSession(req, userId) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+      if (error) {
+        return reject(error);
+      }
+
+      req.session.userId = userId;
+
+      req.session.save((saveError) => {
+        if (saveError) {
+          return reject(saveError);
+        }
+
+        resolve();
+      });
+    });
+  });
+}
+
 // REGISTER
+
 async function register(req, res) {
   const validation = registerSchema.safeParse(req.body);
 
@@ -36,7 +62,8 @@ async function register(req, res) {
       [full_name, email.toLowerCase(), password_hash]
     );
 
-    req.session.userId = result.rows[0].id;
+    // Regenerate session after successful registration
+    await regenerateUserSession(req, result.rows[0].id);
 
     return res.status(201).json({
       success: true,
@@ -62,6 +89,7 @@ async function register(req, res) {
 }
 
 // LOGIN
+
 async function login(req, res) {
   const validation = loginSchema.safeParse(req.body);
 
@@ -103,7 +131,8 @@ async function login(req, res) {
       });
     }
 
-    req.session.userId = user.id;
+    // Regenerate session after successful login
+    await regenerateUserSession(req, user.id);
 
     return res.json({
       success: true,
@@ -126,6 +155,7 @@ async function login(req, res) {
 }
 
 // CURRENT USER
+
 async function me(req, res) {
   try {
     const result = await pool.query(
@@ -158,6 +188,7 @@ async function me(req, res) {
 }
 
 // LOGOUT
+
 function logout(req, res) {
   req.session.destroy((error) => {
     if (error) {
@@ -167,7 +198,11 @@ function logout(req, res) {
       });
     }
 
-    res.clearCookie("taskflow.sid");
+    res.clearCookie("taskflow.sid", {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax"
+    });
 
     return res.json({
       success: true,
@@ -175,6 +210,8 @@ function logout(req, res) {
     });
   });
 }
+
+// EXPORT CONTROLLERS
 
 module.exports = {
   register,

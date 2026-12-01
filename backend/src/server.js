@@ -6,7 +6,10 @@ const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 const pool = require("./config/database");
+
 const sessionMiddleware = require("./middleware/sessionMiddleware");
+const validateOrigin = require("./middleware/originMiddleware");
+const { verifyCsrfToken } = require("./middleware/csrfMiddleware");
 
 const authRoutes = require("./routes/authRoutes");
 const taskRoutes = require("./routes/taskRoutes");
@@ -16,18 +19,34 @@ const app = express();
 // Trust Nginx reverse proxy
 app.set("trust proxy", 1);
 
-// Security middleware
+// Security headers
 app.use(helmet());
 
+// Limit request body size
 app.use(express.json({ limit: "10kb" }));
 
-app.use(rateLimit({
+// General API rate limit
+const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 100
-}));
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many requests. Please try again later."
+  }
+});
+
+app.use(generalLimiter);
 
 // Session management
 app.use(sessionMiddleware);
+
+// Validate origins for state-changing requests
+app.use(validateOrigin);
+
+// Verify CSRF tokens
+app.use(verifyCsrfToken);
 
 // API root
 app.get("/", (req, res) => {
@@ -47,7 +66,6 @@ app.get("/api/health", async (req, res) => {
       server: "online",
       database: "connected"
     });
-
   } catch (error) {
     console.error("Database health check:", error.message);
 
@@ -101,7 +119,9 @@ async function shutdown() {
   server.close(async () => {
     try {
       await pool.end();
+
       console.log("Database connection closed.");
+
       process.exit(0);
     } catch (error) {
       console.error("Shutdown error:", error.message);
@@ -112,3 +132,4 @@ async function shutdown() {
 
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
+

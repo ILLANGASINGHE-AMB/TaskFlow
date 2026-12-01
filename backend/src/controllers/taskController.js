@@ -3,22 +3,35 @@ const { z } = require("zod");
 const pool = require("../config/database");
 
 // TASK VALIDATION
-const taskSchema = z.object({
+
+const taskSchema = z.strictObject({
   title: z.string().trim().min(1).max(200),
-  description: z.string().max(5000).nullable().optional(),
-  priority: z.enum(["Low", "Medium", "High"]).default("Medium"),
-  status: z.enum(["Pending", "In Progress", "Completed"]).default("Pending"),
-  due_date: z.iso.date().nullable().optional(),
+
+  description: z.string()
+    .trim()
+    .max(5000)
+    .nullable()
+    .optional(),
+
+  priority: z.enum(["Low", "Medium", "High"])
+    .default("Medium"),
+
+  status: z.enum(["Pending", "In Progress", "Completed"])
+    .default("Pending"),
+
+  due_date: z.iso.date()
+    .nullable()
+    .optional(),
+
   due_time: z.string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .nullable()
     .optional()
 });
 
-const statusSchema = z.object({
+const statusSchema = z.strictObject({
   status: z.enum(["Pending", "In Progress", "Completed"])
 });
-
 // GET ALL TASKS
 async function getTasks(req, res) {
   try {
