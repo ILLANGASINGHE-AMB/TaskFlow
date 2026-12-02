@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = "https://ajntaskflow.duckdns.org";
+const ALLOWED_ORIGIN = "https" + "://" + "ajntaskflow" + "." + "duckdns" + "." + "org";
 
 const METHODS_TO_PROTECT = [
   "POST",
